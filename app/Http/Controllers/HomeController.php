@@ -17,8 +17,8 @@ class HomeController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%")
-                      ->orWhere('sku', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%");
                 });
             })
             ->when($request->category, function ($query, $category) {
@@ -26,9 +26,16 @@ class HomeController extends Controller
                     $q->where('slug', $category);
                 });
             })
+            ->when($request->motor, fn ($q, $m) => $q->where('fits', 'like', "%{$m}%"))
+            ->when($request->sort === 'murah', fn ($q) => $q->orderBy('price'))
+            ->when($request->sort === 'mahal', fn ($q) => $q->orderByDesc('price'))
             ->latest()
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('home', compact('categories', 'products'));
+        $motors = Product::where('is_active', true)->pluck('fits')
+            ->flatMap(fn ($f) => explode(',', (string) $f))->map(fn ($m) => trim($m))->filter()->unique()->sort();
+
+        return view('home', compact('categories', 'products', 'motors'));
     }
 }

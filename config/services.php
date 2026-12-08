@@ -34,5 +34,6 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'admin_registration_code' => env('ADMIN_REGISTRATION_CODE'),
 
 ];

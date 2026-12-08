@@ -1,0 +1,4 @@
+<div class="mb-3"><label class="form-label">Foto tambahan (maks. 4, mengganti yang lama)</label><input type="file" name="gallery[]" multiple accept="image/*" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Merek</label><input name="brand" class="form-control" value="{{ old('brand', $product->brand ?? '') }}"></div>
+<div class="mb-3"><label class="form-label">Cocok untuk motor (pisahkan dengan koma)</label><input name="fits" class="form-control" placeholder="Honda Beat, Honda Vario 125" value="{{ old('fits', $product->fits ?? '') }}"></div>
+<div class="mb-3"><label class="form-label">Kualitas</label><select name="quality" class="form-select"><option value="">-</option>@foreach(['Original','Aftermarket'] as $q)<option @selected(old('quality', $product->quality ?? '')===$q)>{{ $q }}</option>@endforeach</select></div>
