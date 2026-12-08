@@ -9,7 +9,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -25,13 +27,26 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role' => ['required', Rule::in(['pelanggan', 'admin'])],
+            'admin_code' => ['nullable', 'string'],
         ]);
+
+        // Pendaftaran sebagai admin wajib memakai kode rahasia (bukan password).
+        if ($request->role === 'admin') {
+            $secret = (string) config('services.admin_registration_code');
+
+            if ($secret === '' || ! hash_equals($secret, (string) $request->admin_code)) {
+                throw ValidationException::withMessages([
+                    'admin_code' => 'Kode rahasia admin salah.',
+                ]);
+            }
+        }
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'pelanggan',
+            'role' => $request->role,
         ]);
 
         event(new Registered($user));

@@ -7,6 +7,6 @@ return [
     'email' => 'admin@bengkelsparepart.co.id',
     'alamat' => 'Rumbai, Pekanbaru, Riau',
     'jam' => 'Senin - Sabtu, 08.00 - 17.00 WIB',
-    'rekening' => 'Nama Bank - 0000000000 a.n. Nama Pemilik',
+    'rekening' => 'Bank BCA - 0123456789 a.n. Huang Li Motor',
     'ongkir' => 15000, // tarif kirim rata
 ];
